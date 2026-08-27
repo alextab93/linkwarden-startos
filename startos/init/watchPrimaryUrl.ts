@@ -8,12 +8,12 @@ import { sdk } from '../sdk'
 // origin is derived automatically in main.ts, so the task is 'optional'
 // (never blocks startup) and can be dismissed.
 //
-// Re-registered on every startup — tasks dedupe by their default replayId, so
+// Re-registered on every startup - tasks dedupe by their default replayId, so
 // this never stacks duplicates.
 export const watchPrimaryUrl = sdk.setupOnInit(async (effects) => {
   await sdk.action.createOwnTask(effects, setPrimaryUrl, 'optional', {
     reason: i18n(
-      'If you use SSO/OAuth, pin the Primary URL to your external domain so login callbacks resolve correctly. Password login works without this — the origin is derived automatically.',
+      'If you use SSO/OAuth, pin the Primary URL to your external domain so login callbacks resolve correctly. Password login works without this - the origin is derived automatically.',
     ),
   })
 })

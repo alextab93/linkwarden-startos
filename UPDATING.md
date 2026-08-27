@@ -21,7 +21,7 @@ How to bump each image in this package. All three are pinned by tag in
    ```
    `unknown/unknown` rows are buildkit attestation manifests, not platforms.
 2. Read the upstream release notes. If Prisma schema migrations changed, the
-   image runs them on startup (`prisma migrate deploy`) — confirm they are
+   image runs them on startup (`prisma migrate deploy`) - confirm they are
    backwards-compatible against an existing `db` volume; if a manual migration
    step is required, add a `versions/` migration oneshot.
 3. Set the new tag in `manifest/index.ts`:
@@ -33,13 +33,13 @@ How to bump each image in this package. All three are pinned by tag in
    upstream bump resets the package segment to `0`, a wrapper-only change
    increments it. Only spin off a historical `versions/v<X>_<Y>.ts` (and add
    it to `index.ts`'s `other`) when the version **currently in** `current.ts`
-   carries a non-empty `migrations.up` — see `versions.md` "When to Create a
+   carries a non-empty `migrations.up` - see `versions.md` "When to Create a
    New Version File". Localize the notes in all five locales.
 5. Re-derive the image's `CMD` / env expectations from the upstream `Dockerfile`
    and `.env.sample`. If `NEXTAUTH_URL`, the migration command, or the
    web/worker process model changed, update `main.ts`.
-6. `npm run check`, `make x86`, and run the `TODO.md` verification checklist on
-   the StartOS box.
+6. Run the typecheck, behavior tests, formatter check, both architecture builds,
+   and the documented runtime verification on a StartOS test server.
 
 ## MeiliSearch
 
@@ -52,7 +52,7 @@ untested drift. To bump:
    ```
 2. Update `manifest/index.ts` (`meilisearch.source.dockerTag`).
 3. Do **not** add `MEILI_ENV` in `main.ts` unless an upstream change requires
-   it — the key-only config is verified-working.
+   it - the key-only config is verified-working.
 
 ## PostgreSQL
 
@@ -69,5 +69,4 @@ curl -s -H "Authorization: Bearer $T2" "https://registry.hub.docker.com/v2/libra
 ## SDK
 
 Pinned to `@start9labs/start-sdk@2.0.9` (upgraded in `c979da1`, verified on
-StartOS 0.4.0.1). The old 1.5.3 pin is retired — see the workspace
-`AGENTS.local.md` for what 2.0.0 changed.
+StartOS 0.4.0.1). The old 1.5.3 pin is retired.

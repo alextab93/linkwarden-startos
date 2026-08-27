@@ -14,7 +14,7 @@ export const meiliPort = 7700
 export const pgPort = 5432
 
 // Sentinel used by the "Set Primary URL" action's dynamicSelect to mean
-// "don't pin a host — derive NEXTAUTH_URL from the current ui address at
+// "don't pin a host - derive NEXTAUTH_URL from the current ui address at
 // runtime". Stored as empty string in store.json so main.ts's
 // `primaryUrl || <derived>` fallback routes to derivation.
 export const PRIMARY_URL_AUTO = '__auto__'

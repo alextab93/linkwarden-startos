@@ -1,13 +1,27 @@
+import { type T } from '@start9labs/start-sdk'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { storeJson } from './fileModels/store.json'
+import { smtpEnvironment, type SmtpEnvironmentInput } from './smtp'
 import { meiliPort, pgPort, uiPort } from './utils'
+
+function toSmtpValue(value: T.SmtpValue | null): SmtpEnvironmentInput | null {
+  if (!value) return null
+  return {
+    host: value.host,
+    port: String(value.port),
+    username: value.username,
+    password: value.password,
+    from: value.from,
+    security: value.security,
+  }
+}
 
 export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting Linkwarden'))
 
   // Targeted reactive reads so a registration toggle or a Primary URL pin
-  // only rebuilds the linkwarden daemon — postgres and meilisearch see no
+  // only rebuilds the linkwarden daemon - postgres and meilisearch see no
   // change in their env and are left running.
   const pgPassword = await storeJson.read((s) => s.pgPassword).const(effects)
   const meiliKey = await storeJson.read((s) => s.meiliMasterKey).const(effects)
@@ -16,16 +30,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
       nextAuthSecret: s.nextAuthSecret,
       primaryUrl: s.primaryUrl,
       disableReg: s.disableRegistration,
+      smtp: s.smtp,
     }))
     .const(effects)
 
   // seedFiles runs during init (before main), so these now exist; on restore
   // the `main` volume carries store.json forward. A missing store here means
-  // something is wrong upstream — fail loudly rather than boot with empty
+  // something is wrong upstream - fail loudly rather than boot with empty
   // secrets.
   if (!pgPassword || !meiliKey || !lwStore) {
     throw new Error(
-      'store.json is not initialized: internal secrets missing. Reinstall the package.',
+      i18n(
+        'store.json is not initialized: internal secrets missing. Reinstall the package.',
+      ),
     )
   }
 
@@ -49,6 +66,28 @@ export const main = sdk.setupMain(async ({ effects }) => {
     `http://localhost:${uiPort}`
   const chosenOrigin = lwStore.primaryUrl || derivedOrigin
   const nextAuthUrl = `${chosenOrigin}/api/v1/auth`
+
+  let smtp: SmtpEnvironmentInput | null = null
+  if (lwStore.smtp.selection === 'system') {
+    const systemSmtp = await sdk.getSystemSmtp(effects).const()
+    if (systemSmtp) {
+      smtp = toSmtpValue({
+        ...systemSmtp,
+        from: lwStore.smtp.value.customFrom || systemSmtp.from,
+      })
+    }
+  }
+  if (lwStore.smtp.selection === 'custom') {
+    const provider = lwStore.smtp.value.provider.value
+    smtp = {
+      host: provider.host,
+      port: provider.security.value.port,
+      username: provider.username,
+      password: provider.password,
+      from: provider.from,
+      security: provider.security.selection,
+    }
+  }
 
   const pgSub = sdk.SubContainer.of(
     effects,
@@ -122,7 +161,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         requires: [],
       })
       // MeiliSearch sidecar. Default CMD listens on 7700; setting only
-      // MEILI_MASTER_KEY mirrors the upstream compose (don't add MEILI_ENV —
+      // MEILI_MASTER_KEY mirrors the upstream compose (don't add MEILI_ENV -
       // the key-only config is verified-working and auto-derives the search
       // API keys the app uses).
       .addDaemon('meilisearch', {
@@ -142,7 +181,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
         requires: [],
       })
       // Linkwarden web + worker. The image's CMD runs `prisma migrate
-      // deploy` then `concurrently -k` the web server and the worker — so
+      // deploy` then `concurrently -k` the web server and the worker - so
       // migrations are part of startup (no oneshot) and DB + Meili must be up
       // first (requires). `useEntrypoint()` preserves that CMD; if it ever
       // fails to fire on a CMD-only image, fall back to the literal argv from
@@ -167,6 +206,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
               : 'false',
             NEXT_PUBLIC_CREDENTIALS_ENABLED: 'true',
             NEXT_PUBLIC_ADMIN: '1',
+            ...smtpEnvironment(smtp),
           },
         },
         ready: {

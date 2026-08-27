@@ -13,7 +13,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
     name: i18n('Web Interface'),
     id: 'ui',
     description: i18n(
-      'Collaborative bookmark manager — collect, archive (screenshots, PDFs, readability), and full-text-search your links.',
+      'Collaborative bookmark manager - collect, archive (screenshots, PDFs, readability), and full-text-search your links.',
     ),
     type: 'ui',
     masked: false,

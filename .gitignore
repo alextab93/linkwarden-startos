@@ -9,3 +9,4 @@ ncc-cache
 
 # Workspace-local notes (never committed/pushed)
 AGENTS.local.md
+.ai-workspace/

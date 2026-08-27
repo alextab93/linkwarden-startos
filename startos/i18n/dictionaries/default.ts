@@ -11,7 +11,7 @@ const dict = {
   'MeiliSearch is ready': 6,
   'Starting MeiliSearch': 7,
   // interfaces.ts
-  'Collaborative bookmark manager — collect, archive (screenshots, PDFs, readability), and full-text-search your links.': 8,
+  'Collaborative bookmark manager - collect, archive (screenshots, PDFs, readability), and full-text-search your links.': 8,
   // actions/setPrimaryUrl.ts
   'Set Primary URL': 9,
   'Pin the host origin Linkwarden advertises as NEXTAUTH_URL. Only required when you use SSO/OAuth, because the OAuth callback URL must match your external domain. For plain password login the origin is derived automatically, so you can ignore this action.': 10,
@@ -28,11 +28,17 @@ const dict = {
   'Registration has been disabled.': 20,
   'Registration has been enabled.': 21,
   // init/watchPrimaryUrl.ts
-  'If you use SSO/OAuth, pin the Primary URL to your external domain so login callbacks resolve correctly. Password login works without this — the origin is derived automatically.': 22,
+  'If you use SSO/OAuth, pin the Primary URL to your external domain so login callbacks resolve correctly. Password login works without this - the origin is derived automatically.': 22,
   // init/taskDisableRegistration.ts
   'Register your first account (it becomes the admin), then run "Disable Registration" to lock the service down.': 23,
   // actions/toggleRegistration.ts result title
   Registration: 24,
+  'Configure SMTP': 25,
+  'Configure outbound email delivery.': 26,
+  'PostgreSQL failed to become ready within 60 seconds': 27,
+  'No pgPassword found in store.json': 28,
+  'store.json is not initialized: internal secrets missing. Reinstall the package.': 29,
+  'Migrating legacy Linkwarden data': 30,
 } as const
 
 /**

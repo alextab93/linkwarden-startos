@@ -2,8 +2,10 @@
   "name": "linkwarden-startos",
   "scripts": {
     "build": "rm -rf ./javascript && ncc build startos/index.ts -o ./javascript",
-    "prettier": "prettier --write startos",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "format": "prettier --write startos test .github README.md instructions.md UPDATING.md assets/README.md package.json package-lock.json tsconfig.json",
+    "format:check": "prettier --check startos test .github README.md instructions.md UPDATING.md assets/README.md package.json package-lock.json tsconfig.json",
+    "test": "node --experimental-strip-types --test test/**/*.test.mjs"
   },
   "dependencies": {
     "@start9labs/start-sdk": "2.0.9"

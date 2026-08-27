@@ -9,7 +9,7 @@ import { i18n } from '../i18n'
 //
 // NOTE: NEXT_PUBLIC_* env vars in Next.js are baked at `next build` time, so
 // flipping NEXT_PUBLIC_DISABLE_REGISTRATION at runtime enforces the gate on
-// the **server** (the registration API endpoint rejects signups — secure) but
+// the **server** (the registration API endpoint rejects signups - secure) but
 // the client bundle may keep rendering the "Register" button cosmetically.
 // That lag is acceptable: the endpoint itself is locked.
 export const toggleRegistration = sdk.Action.withoutInput(
